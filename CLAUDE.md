@@ -6,10 +6,10 @@
      derive from the code (layout, dependency lists) does not. -->
 
 ## Project
-<One or two sentences: what this is, what it produces, what it deliberately is not.>
+One place for the upstream data defects, and the data requests, that Peter's data projects find in sources they don't control. It holds them as GitHub issues, ranks them, drafts reports to publishers for Peter to send, and tracks replies, with a private claude.ai dashboard. It is not a sender: Claude never contacts a publisher. It doesn't keep how each project works around a defect either; that stays in the project's `data/DATA.md`.
 
-- **Who it's for:** <the reader or user, concretely>
-- **What it answers:** <the question, in plain language>
+- **Who it's for:** Peter, and the Claude sessions working on his data projects.
+- **What it answers:** which defects in data we don't control, and which missing data we want, are known; what each one breaks or would unlock; which matter most; and whether the publisher has been told and has replied.
 
 <!-- TEMPLATE: write the two lines above at project start, before any code; edit them when
      they change. They feed the Claude web brief, and a portfolio case study's Summary
@@ -31,7 +31,7 @@
 - `docs/CLAUDE_WEB.md` — **read before a Claude web research chat**: the generated brief (`scripts/make_brief.py`), claude.ai Project sync, the reply format. `docs/SCOPE.md` is its one hand-kept input. **A PR that changes a synced file (`docs/BRIEF.md`, `docs/SPEC_*.md`, `docs/ARCHITECTURE.md`, `data/DATA.md`) opens its description with "After merge: press Sync in the claude.ai Project." and the changed synced paths, one per line** — the web side cannot notice it is stale, and the owner syncs by ticking paths. Asked "what do I sync?", answer with the paths first.
 - `docs/COPIER.md` — **read before pulling template changes** (`copier update`) or starting a project from the template.
 - `session-summary/` — session handoff notes. **`git fetch` first**: if local master is behind `origin/master`, pull before choosing the newest handoff — a handoff that landed only on origin is the one you need, and a local copy can be dozens of PRs stale. Read the latest before starting work; older ones live in `session-summary/archive/` (don't bulk-read them).
-- <`docs/SPEC_*.md`, `docs/ARCHITECTURE.md`, `docs/RUNBOOK.md` … add as they are written, one line each, with WHEN to read it>
+- `docs/SPEC_record.md` — how the record works: where an issue lives, labels, ranking, migration from the origin projects. **Read before filing, labelling or migrating an issue.**
 
 ## Token Efficiency
 - **Never `Read` raw data files** (`.geojson`/`.csv`/large `.json`) — inspect via a small python summary instead. See `docs/TOKEN_EFFICIENCY.md`.
