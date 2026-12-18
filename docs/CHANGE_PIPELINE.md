@@ -247,33 +247,33 @@ the point: it shows the owner a gap, such as `master` with no required check.
 
 | Stage | Step | This project |
 |---|---|---|
-| Before the PR | Plan first for a new module, schema or CI change | not evaluated |
-| | Reproduce before fixing | not evaluated |
-| | A decision that protects a number is a test first | not evaluated |
-| | Unproven premises indexed in `docs/ASSUMPTIONS.md` | not evaluated |
-| | Verify, and show the output | not evaluated |
-| | A moved published number shown old → new, with why | not evaluated |
-| | Break each new or changed guard on purpose | not evaluated |
-| | Review the diff with `/code-review` (trial) | not evaluated |
-| | `/security-review` on this repo's risky paths (list them) | not evaluated |
-| | A kind of finding seen twice is fixed at the source | not evaluated |
-| | Commit each working unit | not evaluated |
-| The PR | A fresh branch from `origin/master` per PR | not evaluated |
-| | `Code review:` line in the description (trial) | not evaluated |
-| | Pre-existing findings go to `TODO.md` or a ledger, not this PR | not evaluated |
-| | A bug-fix PR names its cause | not evaluated |
-| | The description carries `Tested:` and `Undo:` | not evaluated |
-| | `Risk:` tier set by this repo's path list (list them) | not evaluated |
-| | Sync note for claude.ai-synced files | not evaluated |
-| | CI green, and `master` requires the `test` check | not evaluated |
-| | No timed PR check-ins | not evaluated |
-| Merging | Docs-only self-merge per the core, or `overrides core: self-merge` (name the paths) | not evaluated |
-| | A push after the owner looked is announced on the PR | not evaluated |
-| | Pre-push hook enabled (`git config core.hooksPath .githooks`) | not evaluated |
-| | Work confirmed on `master` with `git merge-base` | not evaluated |
-| After the merge | Template changes pulled by `copier update` | not evaluated |
-| | Publish, with a gate before it ships | not evaluated |
-| | Seen before the public build | not evaluated |
-| | Watch and roll back | not evaluated |
-| | Fixes after a merge are counted (the guardrail) | not evaluated |
-| | Upstream data defects logged in `docs/DATA_ISSUES.md` | not evaluated |
+| Before the PR | Plan first for a new module, schema or CI change | adopted: `CLAUDE.md` §"Comments & Scope" (habit). Here the schema is the label set in `docs/SPEC_record.md` §3: changing it is plan-first |
+| | Reproduce before fixing | adopted: habit, and for defects themselves: every migrated row is `unverified` until re-checked against the live source (`docs/SPEC_record.md` §5) |
+| | A decision that protects a number is a test first | adopted: `scripts/check_decisions_log.py` in `tests.yml`. The first number to protect is the per-project row count at migration |
+| | Unproven premises indexed in `docs/ASSUMPTIONS.md` | adopted: `scripts/check_assumptions.py` in `tests.yml` |
+| | Verify, and show the output | adopted: `tests.yml` runs pytest and the guards; output quoted in `Tested:` (habit) |
+| | A moved published number shown old → new, with why | later: when the dashboard first ships. It is private and has no public numbers. Until then the analogue is migration counts, origin rows vs issues created, shown per project |
+| | Break each new or changed guard on purpose | adopted: habit (no guard of this project's own yet) |
+| | Review the diff with `/code-review` (trial) | later: the owner starts the trial |
+| | `/security-review` on this repo's risky paths (list them) | adopted: template defaults plus: any code that creates or edits issues in this **public** repo (a defect from a private repo or publisher correspondence must never land there, `docs/SPEC_record.md` §3); `.gitignore` (`data/raw/*` keeps the private clone out); `.github/workflows/` |
+| | A kind of finding seen twice is fixed at the source | adopted: habit |
+| | Commit each working unit | adopted: `CLAUDE.md` §"Session Management" (habit) |
+| The PR | A fresh branch from `origin/master` per PR | adopted: `.githooks/pre-push` blocks pushes to a merged PR's branch |
+| | `Code review:` line in the description (trial) | adopted: says "not run" while the trial is off |
+| | Pre-existing findings go to `TODO.md` or a ledger, not this PR | adopted: habit |
+| | A bug-fix PR names its cause | adopted: habit (no bug-fix PR yet) |
+| | The description carries `Tested:` and `Undo:` | adopted: habit |
+| | `Risk:` tier set by this repo's path list (list them) | adopted: template defaults, plus high for code that decides which repo (public `data-issues` or private `data-issues-data`) an issue goes to, and for anything that bulk-creates or bulk-relabels issues (hard to undo: issue text and notifications can't be recalled) |
+| | Sync note for claude.ai-synced files | adopted: `CLAUDE.md` Key Files (habit); PR #1 carried it for `docs/SPEC_record.md` |
+| | CI green, and `master` requires the `test` check | adopted: `tests.yml`; branch protection requires `test`, enforce_admins off (checked 2026-12-18) |
+| | No timed PR check-ins | adopted: `CLAUDE.md` §"Session Management" |
+| Merging | Docs-only self-merge per the core, or `overrides core: self-merge` (name the paths) | adopted: the core rule as written, no override. No published path in this repo: the dashboard is a claude.ai artifact |
+| | A push after the owner looked is announced on the PR | adopted: habit |
+| | Pre-push hook enabled (`git config core.hooksPath .githooks`) | adopted: set in the main clone (checked 2026-12-18); a fresh clone must set it (`CLAUDE.md`) |
+| | Work confirmed on `master` with `git merge-base` | adopted: habit (PR #1: `9f5c147` confirmed on `origin/master`) |
+| After the merge | Template changes pulled by `copier update` | adopted: `scripts/template_drift.py` session-start hook |
+| | Publish, with a gate before it ships | adopted, in this project's terms: the outward step is a report to a publisher, and its gate is Peter. Claude drafts, Peter sends (`docs/SPEC_record.md` §2); nothing is sent until every project's rows are ranked (§5) |
+| | Seen before the public build | n/a: no public build. The dashboard is a private artifact; issues are public as they're written, which is why the issue-writing code is high risk above |
+| | Watch and roll back | later: once reports go out. "Watch" is replies, tracked as `acknowledged`/`fixed`/`wontfix` |
+| | Fixes after a merge are counted (the guardrail) | later: when the first `src/` module (intake or dashboard build) merges |
+| | Upstream data defects logged in `docs/DATA_ISSUES.md` | adopted, differently: this project is the register. Defects and requests are GitHub issues (`docs/SPEC_record.md` §3); `docs/DATA_ISSUES.md` here becomes a pointer to them |
