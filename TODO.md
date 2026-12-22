@@ -25,7 +25,15 @@ the lines that pass.
 
 ## Open work
 
-- [ ] <first item — what, why, how you'll know it's done>
+Items T-1 to T-6 run in order. The design they follow is `docs/SPEC_record.md`.
+
+- [ ] **T-1. Settle the session-start issue filter.** `CLAUDE.md` tells every session to run `gh issue list --state open` for automated reports; once defects are issues, that list mixes the two (`docs/SPEC_record.md` §3). Proposed: list every open issue that has neither `kind:defect` nor `kind:request`, so an unlabelled report still shows. Needs Peter's OK. Done when `CLAUDE.md` has the filter and §3's open point is closed.
+- [ ] **T-2. Create the label set in both repos** (`data-issues` and `data-issues-data`), from `docs/SPEC_record.md` §3. The labels are the schema, so show Peter the full list before running `gh label create`. Done when `gh label list` matches the list in both.
+- [ ] **T-3. Migrate `edmonton-nonprofit-map`** (4 rows in its `docs/DATA_ISSUES.md` on 2026-12-22; read only, don't edit that repo). Plan first, with Peter: the intake method (by hand or a `src/` script; bulk-creating public issues is high risk under the fit table), the issue body template (evidence as `<repo>@<sha>:<path>`), the before/after count check, and the old-ID→issue map. Done when rows and issues count the same.
+- [ ] **T-4. Switch the register over after T-3.** Send `edmonton-nonprofit-map` the pointer-stub request with the ID map; tell `template` that the first project's rows are in, so it can open its stub PR; turn this repo's own `docs/DATA_ISSUES.md` into a pointer.
+- [ ] **T-5. Migrate the other projects:** Alberta FIR across its 4 projects, then the rest, with `edmonton-tax-viz` last. Each gets the T-3 count check and its own pointer stub. A private repo's rows go to `data-issues-data`. Nothing is sent to a publisher until every project's rows are in and ranked (`docs/SPEC_record.md` §5).
+- [ ] **T-6. Migrate the data requests, after all defects.** First is `edmonton-tax-viz`'s parcel-boundary request, then A1–A9 in its `docs/SPEC_cost_gaps.md` §4. That session was told to hold: it sends and repoints nothing until then. Two checks before the parcel request can be sent: a source for the November 2021 move to AltaLIS, and whether the licence allows derived output on a public map.
+- [ ] **T-7. Take the template update** `eadccda` → `ad739d3`, once Peter approves. Dry run 2026-12-22: one conflict, in `CLAUDE.md` Key Files (keep the `docs/SPEC_record.md` line, take the shorter `session-summary/` line). It also brings `scripts/check_private_data.py`, off by default; decide whether to switch it on before anything private goes into `data-issues-data`. It doesn't read issue text.
 
 ### Waiting on the owner
 
