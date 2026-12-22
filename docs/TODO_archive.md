@@ -7,3 +7,5 @@ Closed work moved out of `TODO.md` so the file that is read at the start of **ev
 Items are verbatim as they were closed, newest-moved first in the order they appeared in `TODO.md`. Line numbers and "next up" markers inside them are historical — do not act on them.
 
 ---
+
+- [x] **T-7. Take the template update** `eadccda` → `ad739d3`. All of it taken 2026-12-22. One conflict, in `CLAUDE.md` Key Files: kept the `docs/SPEC_record.md` line, took the shorter `session-summary/` line. The private-data check came in switched off (T-8).
