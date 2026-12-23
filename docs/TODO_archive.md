@@ -8,6 +8,8 @@ Items are verbatim as they were closed, newest-moved first in the order they app
 
 ---
 
+- [x] **T-2. Create the label set in both repos.** DONE 2026-12-23: 21 fixed labels in `data-issues` and `data-issues-data`, compared by script with the agreed list, no difference; 3 more in `data-issues` for T-3. GitHub's other nine defaults deleted. Peter approved the list (`docs/SPEC_record.md` §3).
+
 - [x] **T-1. Settle the session-start issue filter.** DONE 2026-12-23: Peter chose to exclude `kind:defect` and `kind:request` (`docs/SPEC_record.md` §3).
 
 - [x] **T-7. Take the template update** `eadccda` → `ad739d3`. All of it taken 2026-12-22. One conflict, in `CLAUDE.md` Key Files: kept the `docs/SPEC_record.md` line, took the shorter `session-summary/` line. The private-data check came in switched off (T-8).

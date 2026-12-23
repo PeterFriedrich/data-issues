@@ -25,9 +25,8 @@ the lines that pass.
 
 ## Open work
 
-Items T-2 to T-6 run in order. The design they follow is `docs/SPEC_record.md`.
+Items T-3 to T-6 run in order. The design they follow is `docs/SPEC_record.md`.
 
-- [ ] **T-2. Create the label set in both repos** (`data-issues` and `data-issues-data`), from `docs/SPEC_record.md` §3. The labels are the schema, so show Peter the full list before running `gh label create`. Done when `gh label list` matches the list in both.
 - [ ] **T-3. Migrate `edmonton-nonprofit-map`** (4 rows in its `docs/DATA_ISSUES.md` on 2026-12-22; read only, don't edit that repo). Plan first, with Peter: the intake method (by hand or a `src/` script; bulk-creating public issues is high risk under the fit table), the issue body template (evidence as `<repo>@<sha>:<path>`), the before/after count check, and the old-ID→issue map. Done when rows and issues count the same.
 - [ ] **T-4. Switch the register over after T-3.** Send `edmonton-nonprofit-map` the pointer-stub request with the ID map; tell `template` that the first project's rows are in, so it can open its stub PR; turn this repo's own `docs/DATA_ISSUES.md` into a pointer.
 - [ ] **T-5. Migrate the other projects:** Alberta FIR across its 4 projects, then the rest, with `edmonton-tax-viz` last. Each gets the T-3 count check and its own pointer stub. A private repo's rows go to `data-issues-data`. Nothing is sent to a publisher until every project's rows are in and ranked (`docs/SPEC_record.md` §5).
@@ -39,6 +38,8 @@ Items T-2 to T-6 run in order. The design they follow is `docs/SPEC_record.md`.
 ## Done
 
 Closed items moved out of `## Open work` live in **`docs/TODO_archive.md`** — one line each below, reasoning there.
+
+- [x] **T-2. Create the label set in both repos.** — DONE 2026-12-23 · `docs/TODO_archive.md`
 
 - [x] **T-1. Settle the session-start issue filter.** — DONE 2026-12-23 · `docs/TODO_archive.md`
 
