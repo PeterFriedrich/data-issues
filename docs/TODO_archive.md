@@ -8,4 +8,6 @@ Items are verbatim as they were closed, newest-moved first in the order they app
 
 ---
 
+- [x] **T-1. Settle the session-start issue filter.** DONE 2026-12-23: Peter chose to exclude `kind:defect` and `kind:request` (`docs/SPEC_record.md` §3).
+
 - [x] **T-7. Take the template update** `eadccda` → `ad739d3`. All of it taken 2026-12-22. One conflict, in `CLAUDE.md` Key Files: kept the `docs/SPEC_record.md` line, took the shorter `session-summary/` line. The private-data check came in switched off (T-8).

@@ -159,6 +159,25 @@ The two ⚠️ cases exit 0 and printed no warning. After an update, read
 `git status` for deletions before committing. To retire a template file that
 projects may have edited, exclude it rather than delete it.
 
+## Leaving pieces out
+
+There are no preset sizes: a lighter template saves a small project little
+(DECISIONS 2026-12-23). To drop a piece, delete its files and make the edits below in
+the same commit. The guards won't catch a leftover pointer; the citation guard only
+warns about a missing doc.
+
+| Piece | Delete | Also edit |
+|---|---|---|
+| Audits | `.claude/skills/project-audit/`, `docs/AUDIT_LEDGER.md` | `CLAUDE.md` |
+| Claude web brief | `docs/CLAUDE_WEB.md`, `scripts/make_brief.py`, `tests/test_brief.py` | `CLAUDE.md`, the `handoff` skill |
+| One doc: cache busting, data issues, remote VM | `docs/WEB_CACHE_BUSTING.md`, `docs/DATA_ISSUES.md`, `docs/REMOTE_VM.md` | `CLAUDE.md` |
+| Assumptions index | `docs/ASSUMPTIONS.md`, `scripts/check_assumptions.py`, `tests/test_check_assumptions.py` | `CLAUDE.md`, the `project-audit` skill, its step in `tests.yml`, `bootstrap.sh`. The doc comes back on every update; delete it again |
+
+**Keep:** `tests/`, `check_decisions_log.py` (two other guards import it),
+`check_private_data.py` (`pre-push` calls it; it is off until a project turns it on), and
+`template_drift.py` (without it nothing says the template moved). For any other file,
+the full list of what breaks is in the template repo's T-30 findings.
+
 ## A repo that isn't a data project
 
 A web app, a static site or a service doesn't use copier. The data skeleton
