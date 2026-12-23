@@ -17,17 +17,29 @@ Settled with Peter in a `/grilling` on scope, 2026-12-15 to 2026-12-18. `docs/DE
 
 - **GitHub issues are the record, "for now".**
   - A defect from a public repo is an issue in `data-issues` (public).
-  - A defect from a private repo is an issue in `data-issues-data` (private). Today that is only `edmonton-permit-speed`.
+  - A defect from any private repo is an issue in `data-issues-data` (private). Check each origin with `gh repo view <repo> --json visibility` when it migrates, instead of relying on a list here.
   - Correspondence with a publisher always goes in `data-issues-data`.
-- **Labels:**
+- **Labels:** 21 fixed labels, the same in both repos (created 2026-12-23). GitHub's other default labels were deleted.
 
-| Group | Labels |
-|---|---|
-| Kind | `kind:defect`, `kind:request` |
-| Status | `not-sent`, `drafted`, `sent`, `acknowledged`, `fixed`, `wontfix`; plus `unverified` until re-checked |
-| Who and what | `publisher:<name>`, `source:<dataset-id>`, `project:<repo>` |
-| Ranking inputs | the four in §4, each `<input>:high`/`med`/`low` |
+| Group | Label | Meaning |
+|---|---|---|
+| Kind (one) | `kind:defect` | The publisher's data is wrong |
+| | `kind:request` | Data we want that isn't open |
+| Status (one) | `not-sent` | Publisher not told, no draft yet |
+| | `drafted` | Report written, waiting for Peter to send it |
+| | `sent` | Sent to the publisher, no reply yet |
+| | `acknowledged` | Publisher replied, not fixed yet |
+| | `fixed` | Publisher fixed it, or released the requested data |
+| | `wontfix` | Publisher declined, or we chose not to report it |
+| Check | `unverified` | Not yet re-checked against the live source; added alongside a status |
+| Ranking inputs (§4), each `:high`/`:med`/`:low` | `confirmable:` | Reproduces now from public data |
+| | `breadth:` | How many projects and published figures it breaks |
+| | `fixable:` | The publisher can plausibly fix it |
+| | `effort:` | Work to report it; low is better, unlike the other three |
 
+- **Who-and-what labels** are added as each project migrates: `publisher:<name>`, `source:<id>`, `project:<repo>`.
+  - `source:` takes the dataset ID where there is a stable one (`source:q7d6-ambg`). Otherwise it's a short name for the whole series (`source:cra-charities-list`), because some sources span many files and years.
+  - A private repo's `project:` label is created only in `data-issues-data`.
 - **Dashboard:** a private claude.ai artifact built from `gh issue list --json` over both repos. It is rebuilt on demand by the session that changed issues. No cron.
 - **Session-start list:** sessions look for automated reports with `gh issue list --state open --search '-label:"kind:defect" -label:"kind:request"'` (`CLAUDE.md`). It excludes the record's issues instead of requiring a label on reports, so an unlabelled report, or a defect filed without its `kind:` label, still shows. Every record issue therefore needs a `kind:` label when it is created.
 
