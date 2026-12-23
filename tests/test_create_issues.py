@@ -144,7 +144,7 @@ def test_private_origin_goes_to_the_private_repo(batch, hub, visibility):
 @pytest.mark.parametrize("body", [
     "Also seen in secret-project.", "See Secret-Project@abc1234.", "Draft in /home/opc/research/x.", "research@abc1234",
     "Seen in _secret-project_.", "From secret-project-cron.", "From secret-project_v2.", "See data-issues-data#3.",
-    "Logged in `research`.", "See research:docs/x.md.", "In the research repo.", "In the **research** repo."])
+    "In PeterFriedrich/research, too.", "Logged in `research`.", "See research:docs/x.md.", "In the research repo.", "In the **research** repo."])
 def test_public_text_naming_a_private_repo_is_refused(batch, hub, body):
     _draft(batch, 1, "2026-12-05", body=body)
     _refused(batch, hub, "names the private repo")
