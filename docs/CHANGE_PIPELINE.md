@@ -254,12 +254,12 @@ the point: it shows the owner a gap, such as `master` with no required check.
 | | Verify, and show the output | adopted: `tests.yml` runs pytest and the guards; output quoted in `Tested:` (habit) |
 | | A moved published number shown old → new, with why | later: when the dashboard first ships. It is private and has no public numbers. Until then the analogue is migration counts, origin rows vs issues created, shown per project |
 | | Break each new or changed guard on purpose | adopted: habit (no guard of this project's own yet) |
-| | Review the diff with `/code-review` (trial) | later: the owner starts the trial |
+| | Review the diff with `/code-review` (trial) | adopted (owner, 2026-12-23): `/code-review` before a PR whose diff touches code, at the levels in step 1.7 (habit) |
 | | `/security-review` on this repo's risky paths (list them) | adopted: template defaults plus: any code that creates or edits issues in this **public** repo (a defect from a private repo or publisher correspondence must never land there, `docs/SPEC_record.md` §3); `.gitignore` (`data/raw/*` keeps the private clone out); `.github/workflows/` |
 | | A kind of finding seen twice is fixed at the source | adopted: habit |
 | | Commit each working unit | adopted: `CLAUDE.md` §"Session Management" (habit) |
 | The PR | A fresh branch from `origin/master` per PR | adopted: `.githooks/pre-push` blocks pushes to a merged PR's branch |
-| | `Code review:` line in the description (trial) | adopted: says "not run" while the trial is off |
+| | `Code review:` line in the description (trial) | adopted: level, finding count and what happened to them; "skipped (docs only)" otherwise |
 | | Pre-existing findings go to `TODO.md` or a ledger, not this PR | adopted: habit |
 | | A bug-fix PR names its cause | adopted: habit (no bug-fix PR yet) |
 | | The description carries `Tested:` and `Undo:` | adopted: habit |
