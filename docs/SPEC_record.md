@@ -29,7 +29,7 @@ Settled with Peter in a `/grilling` on scope, 2026-12-15 to 2026-12-18. `docs/DE
 | Ranking inputs | the four in §4, each `<input>:high`/`med`/`low` |
 
 - **Dashboard:** a private claude.ai artifact built from `gh issue list --json` over both repos. It is rebuilt on demand by the session that changed issues. No cron.
-- ⚠️ **Open:** `CLAUDE.md` tells every session to run `gh issue list --state open` for automated reports. Once defects are issues, that list mixes the two. Settle a filter (for example, automated reports carry a label) before the first migration.
+- **Session-start list:** sessions look for automated reports with `gh issue list --state open --search '-label:"kind:defect" -label:"kind:request"'` (`CLAUDE.md`). It excludes the record's issues instead of requiring a label on reports, so an unlabelled report, or a defect filed without its `kind:` label, still shows. Every record issue therefore needs a `kind:` label when it is created.
 
 ## 4. Ranking
 
