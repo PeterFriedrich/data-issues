@@ -255,7 +255,7 @@ the point: it shows the owner a gap, such as `master` with no required check.
 | | Unproven premises indexed in `docs/ASSUMPTIONS.md` | adopted: `scripts/check_assumptions.py` in `tests.yml` |
 | | Verify, and show the output | adopted: `tests.yml` runs pytest and the guards; output quoted in `Tested:` (habit) |
 | | A moved published number shown old → new, with why | later: when the dashboard first ships. It is private and has no public numbers. Until then the analogue is migration counts, origin rows vs issues created, shown per project |
-| | Break each new or changed guard on purpose | adopted: habit (no guard of this project's own yet) |
+| | Break each new or changed guard on purpose | adopted: habit; first used on `src/create_issues.py` |
 | | Review the diff with `/code-review` | adopted (owner, 2026-12-23): `/code-review` before a PR whose diff touches code, at the levels in step 1.7 (habit) |
 | | `/security-review` on this repo's risky paths (list them) | adopted: template defaults plus: any code that creates or edits issues in this **public** repo (a defect from a private repo or publisher correspondence must never land there, `docs/SPEC_record.md` §3); `.gitignore` (`data/raw/*` keeps the private clone out); `.github/workflows/` |
 | | A kind of finding seen twice is fixed at the source | adopted: habit |
@@ -277,5 +277,5 @@ the point: it shows the owner a gap, such as `master` with no required check.
 | | Publish, with a gate before it ships | adopted, in this project's terms: the outward step is a report to a publisher, and its gate is Peter. Claude drafts, Peter sends (`docs/SPEC_record.md` §2); nothing is sent until every project's rows are ranked (§5) |
 | | Seen before the public build | n/a: no public build. The dashboard is a private artifact; issues are public as they're written, which is why the issue-writing code is high risk above |
 | | Watch and roll back | later: once reports go out. "Watch" is replies, tracked as `acknowledged`/`fixed`/`wontfix` |
-| | Fixes after a merge are counted (the guardrail) | later: when the first `src/` module (intake or dashboard build) merges |
+| | Fixes after a merge are counted (the guardrail) | adopted: a fix to a recently merged change says so on its PR's `Cause:` line (step 2.2), and those lines are the count (habit; `src/create_issues.py` is the first `src/` module) |
 | | Upstream data defects logged in `docs/DATA_ISSUES.md` | adopted, differently: this project is the register. Defects and requests are GitHub issues (`docs/SPEC_record.md` §3); `docs/DATA_ISSUES.md` here becomes a pointer to them |
