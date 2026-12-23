@@ -24,6 +24,8 @@ class FakeGitHub:
         self.visibility = "PUBLIC"
         self.register = REGISTER
         self.private = [ci.PRIVATE, "secret-project", "research"]
+        self.public = [ci.PUBLIC, "origin-map", "secret-project-public"]
+        self.lagging = False
         self.issues = {ci.PUBLIC: [], ci.PRIVATE: []}
         self.fail_create_at = None
 
@@ -31,7 +33,8 @@ class FakeGitHub:
         if args[:2] == ("repo", "view"):
             return json.dumps({"visibility": self.visibility})
         if args[:2] == ("repo", "list"):
-            return json.dumps([{"name": name} for name in self.private])
+            return json.dumps([{"name": name, "visibility": visibility} for visibility, names in
+                               (("PRIVATE", self.private), ("PUBLIC", self.public)) for name in names])
         if args[0] == "api":
             assert args[-1] == f"repos/{ci.OWNER}/origin-map/contents/{ci.REGISTER}?ref={SHA}"
             return self.register
@@ -39,7 +42,7 @@ class FakeGitHub:
             return json.dumps([{"name": name} for name in LABELS.split(", ") + ["drafted", "kind:request"]])
         repo = args[args.index("-R") + 1].split("/")[1]
         if args[:2] == ("issue", "list"):
-            return json.dumps(self.issues[repo])
+            return json.dumps([] if self.lagging else self.issues[repo])
         assert args[:2] == ("issue", "create")
         number = len(self.issues[repo]) + 1
         if number == self.fail_create_at:
@@ -101,13 +104,34 @@ def test_rerun_creates_no_duplicates(batch, hub):
     assert len(hub.created) == 2
 
 
-def test_run_that_stopped_halfway_resumes(batch, hub):
+def test_rerun_while_the_issue_list_lags_creates_no_duplicates(batch, hub):
+    hub.lagging = True
+    assert ci.run(batch, create=True) == ci.EXIT_FAIL
+    ci.run(batch, create=True)
+    assert len(hub.created) == 2
+    hub.lagging = False
+    assert ci.run(batch, create=True) == 0
+    assert len(hub.created) == 2
+
+
+def test_create_that_got_no_answer_stops_the_next_run(batch, hub):
     hub.fail_create_at = 2
-    with pytest.raises(ci.Refused):
+    with pytest.raises(ci.Refused, match="network"):
         ci.run(batch, create=True)
     hub.fail_create_at = None
+    _refused(batch, hub, "1.md: an earlier run tried")
+    ledger = json.loads((batch / ci.LEDGER).read_text())
+    del ledger["1"]
+    (batch / ci.LEDGER).write_text(json.dumps(ledger))
     assert ci.run(batch, create=True) == 0
     assert [issue["title"] for issue in hub.created] == ["Older", "Newer"]
+
+
+def test_create_that_got_no_answer_but_went_through_is_not_repeated(batch, hub):
+    ci.run(batch, create=True)
+    (batch / ci.LEDGER).write_text(json.dumps({"1": None, "2": None}))
+    assert ci.run(batch, create=True) == 0
+    assert len(hub.created) == 2
 
 
 @pytest.mark.parametrize("visibility", ["PRIVATE", "INTERNAL"])
@@ -118,7 +142,9 @@ def test_private_origin_goes_to_the_private_repo(batch, hub, visibility):
 
 
 @pytest.mark.parametrize("body", [
-    "Also seen in secret-project.", "See Secret-Project@abc1234.", "Draft in /home/opc/research/x.", "research@abc1234"])
+    "Also seen in secret-project.", "See Secret-Project@abc1234.", "Draft in /home/opc/research/x.", "research@abc1234",
+    "Seen in _secret-project_.", "From secret-project-cron.", "From secret-project_v2.", "See data-issues-data#3.",
+    "Logged in `research`.", "See research:docs/x.md.", "In the research repo.", "In the **research** repo."])
 def test_public_text_naming_a_private_repo_is_refused(batch, hub, body):
     _draft(batch, 1, "2026-12-05", body=body)
     _refused(batch, hub, "names the private repo")
@@ -145,9 +171,10 @@ def test_untrustworthy_private_repo_list_is_refused(batch, hub):
     _refused(batch, hub, "can't be trusted")
 
 
-def test_bare_mention_is_refused(batch, hub):
-    _draft(batch, 1, "2026-12-05", body="Ask @someone.")
-    _refused(batch, hub, "bare @name")
+@pytest.mark.parametrize("body", ["Ask @someone.", "By _@someone_.", "x/@someone", "`x`@someone", "@someone"])
+def test_mention_is_refused(batch, hub, body):
+    _draft(batch, 1, "2026-12-05", body=body)
+    _refused(batch, hub, "has an @name")
 
 
 @pytest.mark.parametrize("labels, match", [
@@ -210,6 +237,9 @@ def test_two_projects_or_commits_in_a_batch_are_refused(batch, hub):
 @pytest.mark.parametrize("register, match", [
     ("# no table\n", "found 0"),
     (REGISTER + "\n| 2026-10-01 | split off | d | e | b | NOT SENT |\n", "outside the counted table"),
+    (REGISTER + "\n  | 2026-10-01 | split off | d | e | b | NOT SENT |\n", "outside the counted table"),
+    (REGISTER + " | 2026-10-01 | indented | d | e | b | NOT SENT |\n", "doesn't start with"),
+    (REGISTER + "2026-10-01 | no pipe | d | e | b | NOT SENT |\n", "doesn't start with"),
     (REGISTER.split("| 2026-12-05")[0], "no rows"),
 ])
 def test_register_that_cannot_be_counted_is_refused(batch, hub, register, match):

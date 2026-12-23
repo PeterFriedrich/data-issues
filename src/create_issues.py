@@ -21,14 +21,18 @@ The script adds the found-by line and the evidence link. The batch is refused wh
      ``unverified``, a publisher, a source, or its own project's label;
   2. a label doesn't exist in the target repo;
   3. the drafts and the origin rows don't match one to one, by number and date;
-  4. text bound for the public repo names a private repo, or has a bare ``@name``,
+  4. text bound for the public repo names a private repo, or has an ``@name``,
      which would notify that GitHub user;
   5. issues from the same project already exist at a different commit, because
      row numbers from two commits can't be compared.
 
 The target repo is not in the draft: it follows from the origin repo's
-visibility, asked from GitHub on every run. Rows that already have an issue are
-skipped, so a run that stopped halfway can be run again.
+visibility, asked from GitHub on every run.
+
+Rows that already have an issue are skipped. ``created.json`` in the folder
+records each attempt before it is made, because GitHub's issue list can lag and a
+call that failed here may still have gone through there. A row that was tried but
+isn't in the list stops the next run until a person has looked.
 
 Exit codes: 0 ok; 8 refused, or the counts differ after creating (2 is argparse's).
 
@@ -59,7 +63,8 @@ ORIGIN = re.compile(r"^([\w.-]+)@([0-9a-f]{40})$")
 EVIDENCE = re.compile(
     rf"^Evidence: .*github\.com/{OWNER}/([\w.-]+)/blob/([0-9a-f]{{40}})/{re.escape(REGISTER)}\?plain=1#L(\d+)\)",
     re.M)
-MENTION = re.compile(r"(?<![\w`/])@[A-Za-z0-9]")
+MENTION = re.compile(r"(?<![A-Za-z0-9])@[A-Za-z0-9]")
+LEDGER = "created.json"
 LIST_LIMIT = 1000
 
 
@@ -106,10 +111,13 @@ def register_rows(text: str) -> list[dict]:
         raise Refused(f"{REGISTER}: expected one table headed 'Date found', found {len(start)}")
     rows = []
     for i in range(start[0] + 2, len(lines)):
-        if not lines[i].startswith("|"):
+        if not lines[i].strip():
             break
+        # GitHub renders an indented or pipe-less line here as a row, so stopping at it would drop a defect.
+        if not lines[i].startswith("|"):
+            raise Refused(f"{REGISTER}: line {i + 1} continues the table but doesn't start with '|'")
         rows.append({"line": i + 1, "found": lines[i].split("|")[1].strip()})
-    stray = [i + 1 for i in range(start[0] + 2 + len(rows), len(lines)) if lines[i].startswith("|")]
+    stray = [i + 1 for i in range(start[0] + 2 + len(rows), len(lines)) if lines[i].lstrip().startswith("|")]
     if stray:
         raise Refused(f"{REGISTER}: table lines outside the counted table, at {stray}")
     if not rows:
@@ -148,22 +156,33 @@ def row_problems(drafts: list[dict], rows: list[dict]) -> list[str]:
     return problems
 
 
-def private_names_in(text: str, private: list[str]) -> list[str]:
+def private_names_in(text: str, repos: dict[str, bool]) -> list[str]:
+    """Private repos named in ``text``; ``repos`` maps each repo name to whether it is private."""
+    def ends(name: str) -> str:
+        return rf"{re.escape(name)}(?![A-Za-z0-9])"
+
     hits = []
-    for name in private:
-        # A one-word name ("research") is also ordinary prose, so it only counts as part of a path.
-        pattern = (rf"(?<![\w-]){re.escape(name)}(?![\w-])" if re.search(r"[-_]", name)
-                   else rf"/{re.escape(name)}(?![\w-])|(?<![\w-]){re.escape(name)}[/@]")
+    for name in (name for name, is_private in repos.items() if is_private):
+        if re.search(r"[-_]", name):
+            # "ai-safety" also starts the public "ai-safety-timeline", which is fine to name. Any
+            # other suffix ("<name>-cron", a worktree) still gives the private name away.
+            longer = "".join(f"(?!{ends(other)})" for other, is_private in repos.items()
+                             if not is_private and other.lower().startswith(name.lower()))
+            pattern = rf"(?<![A-Za-z0-9-]){longer}{ends(name)}"
+        else:
+            # A one-word name ("research") is also ordinary prose, so it needs a sign that a repo is meant.
+            word = re.escape(name)
+            pattern = rf"/{ends(name)}|(?<![A-Za-z0-9-]){word}(?:[/@:`]|[`*_]*\s+repo)"
         if re.search(pattern, text, re.I):
             hits.append(name)
     return hits
 
 
-def public_text_problems(draft: dict, private: list[str]) -> list[str]:
+def public_text_problems(draft: dict, repos: dict[str, bool]) -> list[str]:
     text = "\n".join([draft["title"], draft["body"], *draft["labels"]])
-    problems = [f"names the private repo {name}" for name in private_names_in(text, private)]
+    problems = [f"names the private repo {name}" for name in private_names_in(text, repos)]
     if MENTION.search(text):
-        problems.append("has a bare @name, which would notify that GitHub user")
+        problems.append("has an @name, which would notify that GitHub user")
     return problems
 
 
@@ -180,13 +199,13 @@ def target_repo(origin: str) -> str:
     return PUBLIC if visibility == "PUBLIC" else PRIVATE
 
 
-def private_repos() -> list[str]:
-    names = [repo["name"] for repo in json.loads(
-        gh("repo", "list", OWNER, "--visibility", "private", "--limit", str(LIST_LIMIT), "--json", "name"))]
-    # A token that can't see private repos gets an empty list, which would pass every text.
-    if PRIVATE not in names:
-        raise Refused(f"the private repo list lacks {PRIVATE}, so it can't be trusted")
-    return names
+def all_repos() -> dict[str, bool]:
+    repos = {repo["name"]: repo["visibility"] != "PUBLIC" for repo in json.loads(
+        gh("repo", "list", OWNER, "--limit", str(LIST_LIMIT), "--json", "name,visibility"))}
+    # A token that can't see private repos gets a list without them, which would pass every text.
+    if not repos.get(PRIVATE):
+        raise Refused(f"the repo list doesn't show {PRIVATE} as private, so it can't be trusted")
+    return repos
 
 
 def existing_issues(origin: str) -> list[dict]:
@@ -221,7 +240,7 @@ def run(folder: Path, create: bool) -> int:
                             f"repos/{OWNER}/{origin}/contents/{REGISTER}?ref={sha}"))
     known = {label["name"] for label in json.loads(
         gh("label", "list", "-R", f"{OWNER}/{target}", "--limit", str(LIST_LIMIT), "--json", "name"))}
-    private = private_repos() if target == PUBLIC else []
+    repos = all_repos() if target == PUBLIC else {}
 
     problems = row_problems(drafts, rows)
     for draft in drafts:
@@ -230,25 +249,42 @@ def run(folder: Path, create: bool) -> int:
         if EVIDENCE.search(draft["body"]) or len(draft["title"]) > 256:
             own.append("has its own evidence link, or a title over 256 characters")
         if target == PUBLIC:
-            own += public_text_problems(draft, private)
+            own += public_text_problems(draft, repos)
         problems += [f"{draft['name']}: {problem}" for problem in own]
     done = existing_issues(origin)
     problems += [f"{issue['repo']}#{issue['number']} already holds a row from {origin}@{issue['sha'][:7]}"
                  for issue in done if issue["sha"] != sha or issue["repo"] != target]
+    done_lines = {issue["line"] for issue in done}
+    ledger_path = folder / LEDGER
+    ledger = json.loads(ledger_path.read_text()) if ledger_path.exists() else {}
+    for draft in drafts:
+        key = str(draft["row"])
+        if key not in ledger or not 1 <= draft["row"] <= len(rows):
+            continue
+        line = rows[draft["row"] - 1]["line"]
+        if ledger[key]:
+            done_lines.add(line)
+        elif line not in done_lines:
+            problems.append(f"{draft['name']}: an earlier run tried to create this and got no answer. Look in "
+                            f"{target}; if it isn't there, delete row {draft['row']} from {ledger_path}")
     if problems:
         raise Refused("\n".join(problems))
 
-    done_lines = {issue["line"] for issue in done}
     todo = [d for d in sorted(drafts, key=lambda d: d["found"]) if rows[d["row"] - 1]["line"] not in done_lines]
-    print(f"{origin}@{sha[:7]}: {len(rows)} rows, {len(done)} already issues, {len(todo)} to create in "
+    print(f"{origin}@{sha[:7]}: {len(rows)} rows, {len(done_lines)} already issues, {len(todo)} to create in "
           f"{target} ({'public' if target == PUBLIC else 'private'})")
     for draft in todo:
         body = issue_body(draft, rows)
         print(f"\n=== row {draft['row']}: {draft['title']}\nlabels: {', '.join(draft['labels'])}\n\n{body}")
         if create:
             flags = [arg for label in draft["labels"] for arg in ("--label", label)]
-            print("created", gh("issue", "create", "-R", f"{OWNER}/{target}", "--title", draft["title"],
-                                "--body-file", "-", *flags, stdin=body).strip())
+            ledger[str(draft["row"])] = None
+            ledger_path.write_text(json.dumps(ledger, indent=1))
+            url = gh("issue", "create", "-R", f"{OWNER}/{target}", "--title", draft["title"],
+                     "--body-file", "-", *flags, stdin=body).strip()
+            ledger[str(draft["row"])] = url
+            ledger_path.write_text(json.dumps(ledger, indent=1))
+            print("created", url)
     if not create:
         print("Preview only: nothing was created.")
         return EXIT_OK
@@ -259,7 +295,7 @@ def run(folder: Path, create: bool) -> int:
     for number, row in enumerate(rows, 1):
         print(f"| {number} | {row['found']} | {target}#{by_line.get(row['line'], ' MISSING')} |")
     if len(issues) != len(rows) or len(by_line) != len(rows):
-        print("Rows and issues don't match. GitHub's list can lag: preview again before re-running with --create.")
+        print("Rows and issues don't match. GitHub's list can lag, so preview again in a minute.")
         return EXIT_FAIL
     return EXIT_OK
 
@@ -272,7 +308,7 @@ def main() -> int:
     try:
         return run(args.folder, args.create)
     except Refused as refused:
-        print(f"REFUSED, nothing more was created:\n{refused}", file=sys.stderr)
+        print(f"REFUSED, stopped here:\n{refused}", file=sys.stderr)
         return EXIT_FAIL
 
 
