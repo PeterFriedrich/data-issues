@@ -8,6 +8,8 @@ Items are verbatim as they were closed, newest-moved first in the order they app
 
 ---
 
+- [x] **T-3. Migrate `edmonton-nonprofit-map`.** DONE 2026-12-29: 4 rows at `5b0c3ca`, 4 issues (#13 to #16), counted by `src/create_issues.py`. Peter approved the text. Map: `docs/MIGRATION.md`.
+
 - [x] **T-2. Create the label set in both repos.** DONE 2026-12-23: 21 fixed labels in `data-issues` and `data-issues-data`, compared by script with the agreed list, no difference; 3 more in `data-issues` for T-3. GitHub's other nine defaults deleted. Peter approved the list (`docs/SPEC_record.md` §3).
 
 - [x] **T-1. Settle the session-start issue filter.** DONE 2026-12-23: Peter chose to exclude `kind:defect` and `kind:request` (`docs/SPEC_record.md` §3).

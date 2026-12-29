@@ -18,6 +18,7 @@ Settled with Peter in a `/grilling` on scope, 2026-12-15 to 2026-12-18. `docs/DE
 - **GitHub issues are the record, "for now".**
   - A defect from a public repo is an issue in `data-issues` (public).
   - A defect from any private repo is an issue in `data-issues-data` (private). Check each origin with `gh repo view <repo> --json visibility` when it migrates, instead of relying on a list here.
+  - A data request is always an issue in `data-issues-data` (private), whatever its origin (Peter, 2026-12-29): it says who Peter plans to contact and what they'll ask.
   - Correspondence with a publisher always goes in `data-issues-data`.
 - **Labels:** 21 fixed labels, the same in both repos (created 2026-12-23). GitHub's other default labels were deleted.
 
@@ -62,7 +63,8 @@ Settled with Peter in a `/grilling` on scope, 2026-12-15 to 2026-12-18. `docs/DE
   3. Then the rest.
   4. `edmonton-tax-viz` last (about 37 rows, needs hand-porting).
 
-  Requests migrate after defects. The first request is tax-viz's parcel-boundary request (`edmonton-tax-viz@090ac71:docs/PARCEL_LEVEL_OPPORTUNITIES.md`, §"Addendum 2026-12-16"). Before it can be sent, two things need checking: a source for Edmonton's November 2021 move of parcel GIS to AltaLIS, and whether the licence allows derived output on a public map.
+  Existing requests migrate after defects. The first request is tax-viz's parcel-boundary request (`edmonton-tax-viz@090ac71:docs/PARCEL_LEVEL_OPPORTUNITIES.md`, §"Addendum 2026-12-16"). Before it can be sent, two things need checking: a source for Edmonton's November 2021 move of parcel GIS to AltaLIS, and whether the licence allows derived output on a public map.
+- **New items don't wait for the migration** (Peter, 2026-12-29). When a project's session reports a new defect or request, it is drafted here and becomes an issue once Peter has approved the text. Old rows still move project by project.
 - **Nothing is sent until every project's rows are in and ranked.** That way the first reports are the ones that matter most, not the ones that migrated first.
 - **Intake is as-is.** Each row becomes an issue labelled `unverified`. Then one ranking pass re-checks every defect against the live source. A row can be stale in its status and in its diagnosis, and checking it also scores whether it's confirmable.
 - **Creating the issues:** one hand-written draft per row, checked and created by `src/create_issues.py`. It previews by default, and refuses the whole batch if a label, count, date or privacy check fails. The target repo comes from the origin repo's visibility, never from the draft. One row is one issue; a row that holds two defects is split in the ranking pass.

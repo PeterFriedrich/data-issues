@@ -160,6 +160,17 @@ def test_ordinary_words_and_longer_names_are_not_private_names(batch, hub):
     assert ci.run(batch, create=False) == 0
 
 
+def test_request_bound_for_the_public_repo_is_refused(batch, hub):
+    _draft(batch, 1, "2026-12-05", labels=LABELS.replace("kind:defect", "kind:request"))
+    _refused(batch, hub, "is a data request")
+
+
+def test_request_is_allowed_in_the_private_repo(batch, hub):
+    hub.visibility = "PRIVATE"
+    _draft(batch, 1, "2026-12-05", labels=LABELS.replace("kind:defect", "kind:request"))
+    assert ci.run(batch, create=True) == 0
+
+
 def test_private_name_is_allowed_in_the_private_repo(batch, hub):
     hub.visibility = "PRIVATE"
     _draft(batch, 1, "2026-12-05", body="Also seen in secret-project.")
