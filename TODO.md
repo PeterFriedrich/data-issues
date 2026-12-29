@@ -25,19 +25,22 @@ the lines that pass.
 
 ## Open work
 
-Items T-3 to T-6 run in order. The design they follow is `docs/SPEC_record.md`.
+Items T-4 to T-6 run in order. The design they follow is `docs/SPEC_record.md`.
 
-- [ ] **T-3. Migrate `edmonton-nonprofit-map`** (4 rows at `5b0c3ca`; read only, don't edit that repo). Peter approved the plan 2026-12-23: `src/create_issues.py` creates the issues from hand-written drafts (`docs/SPEC_record.md` §5). Left: merge the script, get Peter's OK on the previewed text of all four, run it with `--create`, and commit the old-row→issue map. Done when rows and issues count the same.
 - [ ] **T-4. Switch the register over after T-3.** Send `edmonton-nonprofit-map` the pointer-stub request with the ID map; tell `template` that the first project's rows are in, so it can open its stub PR; turn this repo's own `docs/DATA_ISSUES.md` into a pointer.
 - [ ] **T-5. Migrate the other projects:** Alberta FIR across its 4 projects, then the rest, with `edmonton-tax-viz` last. Each gets the T-3 count check and its own pointer stub. A private repo's rows go to `data-issues-data`. Nothing is sent to a publisher until every project's rows are in and ranked (`docs/SPEC_record.md` §5).
 - [ ] **T-6. Migrate the data requests, after all defects.** First is `edmonton-tax-viz`'s parcel-boundary request, then A1–A9 in its `docs/SPEC_cost_gaps.md` §4. That session was told to hold: it sends and repoints nothing until then. Two checks before the parcel request can be sent: a source for the November 2021 move to AltaLIS, and whether the licence allows derived output on a public map.
 - [ ] **T-8. Switch on the private-data check** before the first private content goes into `data-issues-data`. Steps: `docs/COPIER.md` §"Keep private data out of a public repo". Once on, a machine without the private clone can't push. It doesn't read issue text, so the intake method in T-3 needs its own check on what goes in a public issue.
+- [ ] **T-9. File the new items that arrived in December 2026,** once Peter approves each text: three defects from `edmonton-open-data-landscape` (its whole register, so `src/create_issues.py` can file them; add the map to `docs/MIGRATION.md`), and one data request, which goes in `data-issues-data`. Drafts are in `data/processed/intake/` (git-ignored). Then send the issue numbers to the sessions that asked.
+- [ ] **T-10. Settle how a single new item is filed.** `src/create_issues.py` only takes a project's whole register at one commit, so it can't file a request, or a defect found after a project has switched to a pointer stub.
 
 ### Waiting on the owner
 
 ## Done
 
 Closed items moved out of `## Open work` live in **`docs/TODO_archive.md`** — one line each below, reasoning there.
+
+- [x] **T-3. Migrate `edmonton-nonprofit-map`.** — DONE 2026-12-29 · `docs/TODO_archive.md`
 
 - [x] **T-2. Create the label set in both repos.** — DONE 2026-12-23 · `docs/TODO_archive.md`
 

@@ -23,7 +23,9 @@ The script adds the found-by line and the evidence link. The batch is refused wh
   3. the drafts and the origin rows don't match one to one, by number and date;
   4. text bound for the public repo names a private repo, or has an ``@name``,
      which would notify that GitHub user;
-  5. issues from the same project already exist at a different commit, because
+  5. a ``kind:request`` draft is bound for the public repo, because a request says
+     who Peter plans to contact and what they'll ask;
+  6. issues from the same project already exist at a different commit, because
      row numbers from two commits can't be compared.
 
 The target repo is not in the draft: it follows from the origin repo's
@@ -181,6 +183,8 @@ def private_names_in(text: str, repos: dict[str, bool]) -> list[str]:
 def public_text_problems(draft: dict, repos: dict[str, bool]) -> list[str]:
     text = "\n".join([draft["title"], draft["body"], *draft["labels"]])
     problems = [f"names the private repo {name}" for name in private_names_in(text, repos)]
+    if "kind:request" in draft["labels"]:
+        problems.append("is a data request, which belongs in the private repo")
     if MENTION.search(text):
         problems.append("has an @name, which would notify that GitHub user")
     return problems
