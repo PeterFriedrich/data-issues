@@ -59,7 +59,8 @@ own copy; `copier update` keeps that edit.
 6. **Break each new or changed guard on purpose.** Revert the fix or mutate
    the check, confirm its test goes red, then restore it. A test that passes
    either way guards nothing; on template PR #37 this caught one.
-7. **Review the diff** (a habit; required on a high-risk PR, see 3.1). Run
+7. **Review the diff** (a habit; required on a high-risk PR, see 3.1, and CI
+   checks that the description reports it, see 2.2). Run
    `/code-review` on a diff that touches code, at the level below. Fix or
    resolve each finding with a reason. Docs-only diffs skip this step.
    - `medium`: a change to a published number, a data contract or `src/`.
@@ -72,8 +73,9 @@ own copy; `copier update` keeps that edit.
      unchecked call) and fix every instance, or say why one stays. Note it on
      the `Code review:` line ("fixed, 2 more instances by grep").
    - **A real finding this diff didn't introduce is pre-existing.** Don't fix
-     it in this PR (the smallest-change rule); open a `TODO.md` item, or a
-     `docs/DATA_ISSUES.md` / `docs/ASSUMPTIONS.md` row if it is about data.
+     it in this PR (the smallest-change rule); open a `TODO.md` item. If it is
+     about data, report an upstream defect as `docs/DATA_ISSUES.md` says, or
+     add a `docs/ASSUMPTIONS.md` row.
      Old silent errors surface here, and without a home they either swell
      the PR or get dropped.
    - **Security review on risky paths** (*per project*: each repo lists its
@@ -83,6 +85,17 @@ own copy; `copier update` keeps that edit.
      findings like the ones above, on the same `Code review:` line
      ("security: 0 findings"). Other diffs skip it. This repo's list: the
      template defaults above.
+     **It can run on an empty diff**, which looks like a clean result:
+     - It only sees commits, and only in the folder the session is in. Commit first.
+       If the branch is checked out in another worktree, run
+       `git switch --detach <branch>` in your own clean folder, review, then switch
+       back. Don't call `EnterWorktree` on a folder outside `.claude/worktrees/`: it
+       stops on a permission prompt the owner may not see on Claude Code web.
+     - Check that `git diff --name-only origin/HEAD...` lists the PR's files. If git
+       says "ambiguous argument", run `git remote set-head origin -a` once per clone.
+     - Report the count: "security: 0 findings (7 files at `<short sha>`)". No files,
+       or not the PR's files, means it wasn't reviewed: say so, and say what was
+       checked by hand.
 8. **A kind of finding seen twice is fixed at the source**, not by hand a
    third time. When `/code-review` or an audit flags the same kind of problem
    on a second PR, fix it at the source in that PR, or tell the owner why not.
@@ -99,9 +112,8 @@ own copy; `copier update` keeps that edit.
 1. **Branch fresh from `origin/master` for every PR.** The owner merges within
    minutes, and a branch whose PR merged is dead (`.githooks/pre-push` blocks
    pushing to it).
-2. **The description opens with these lines**, after the Sync note if 2.3
-   applies. They put what the session saw in front of the owner at merge
-   time, without the transcript.
+2. **The description opens with these lines.** They put what the session saw
+   in front of the owner at merge time, without the transcript.
    - `Risk:` the tier, set by the paths the diff touches, not by judgment:
      the highest tier any path reaches, and that path ("high
      (`.github/workflows/tests.yml`)"). *Per project*: each repo lists its
@@ -114,6 +126,14 @@ own copy; `copier update` keeps that edit.
    - `Code review:` (with 1.7) the level, the finding count, and
      what happened to them ("medium, 4 findings: 2 fixed, 1 intended, 1
      pre-existing, now a TODO item"), or "skipped (docs only)".
+     CI (`scripts/check_pr_body.py`) fails a PR with a changed file other than
+     `.md` and no `Risk:` line, and a high-risk one whose review line has no
+     level and count. "Not run" passes there only on a `copier update`, as
+     "not run (template update)". It reads the claim, not whether the review
+     ran or the tier is right. Fix a red one by editing the description:
+     "Re-run jobs" replays the old text. To check before opening:
+     `python scripts/check_pr_body.py --base origin/master --body-file <file>`.
+     A job that opens its own PR uses a `bot/` branch, which is skipped.
    - `Tested:` what ran and what it returned (step 1.5), and old → new for
      any published number that moved. Then "not covered: …", naming what no
      test or guard checked ("not covered: the served page; only the JSON was
@@ -122,41 +142,36 @@ own copy; `copier update` keeps that edit.
      number in the not-covered part is the cue to read the diff.
    - `Undo:` "revert", or "revert, then …" when a revert alone leaves
      something behind: served data to rebuild and redeploy, commits or a
-     deploy a workflow already made, a claude.ai Project to re-sync, files
-     built downstream in a changed shape.
+     deploy a workflow already made, files built downstream in a changed shape.
    - `Cause:` a bug fix only: the cause in one line, apart from the symptom,
      then the step that should have caught it: "missed by: step 1.5", or
      "missed by: none (found by <audit>)" when no step was meant to.
      Step 1.8 spots repeats by cause and by the step that missed them, not by
      symptom. Don't guess a step: in `edmonton-tax-viz`, 10 of 19 recent
      fixes were found by an audit that no step stands in for.
-3. **A PR that changes a claude.ai-synced file** (`docs/BRIEF.md`,
-   `docs/SPEC_*.md`, `docs/ARCHITECTURE.md`, `data/DATA.md`) opens with
-   "After merge: press Sync in the claude.ai Project." and the paths, one per
-   line (`docs/CLAUDE_WEB.md`).
-4. **CI must be green**: `.github/workflows/tests.yml` runs pytest and the
+3. **CI must be green**: `.github/workflows/tests.yml` runs pytest and the
    guards, and `master` requires the `test` check. Don't merge around a red
    check; fix it.
-5. **Push proactively; don't watch the PR on a timer.** No `/loop`,
+4. **Push proactively; don't watch the PR on a timer.** No `/loop`,
    `ScheduleWakeup` or trigger to re-check it. Check it at your next real turn
    (`.claude/skills/steward/SKILL.md`).
 
 ## 3. Merging
 
 1. **Who merges.** A session may merge its own PR when every changed file is
-   markdown outside the project's published paths, no claude.ai-synced file
-   changed, and CI is green: the self-merge line in the user-level core
-   (`~/.claude/CLAUDE.md`, §"Git and PRs"; DECISIONS 2026-11-12). Every other
-   PR waits for the owner. A project narrows this or turns it off with a line
-   in its own `CLAUDE.md` that starts `overrides core: self-merge`, naming the
-   paths it adds (a site's content folders, say). Without that line, the core
-   rule applies as written. For a PR the owner merges, the `Risk:` tier asks:
+   markdown outside the project's published paths and CI is green: the
+   self-merge line in the user-level core (`~/.claude/CLAUDE.md`, §"Git and
+   PRs"; DECISIONS 2026-11-12, amended 2026-12-25). Every other PR waits for
+   the owner. A project narrows this or turns it off with a line in its own `CLAUDE.md` that starts
+   `overrides core: self-merge`, naming the paths it adds (a site's content
+   folders, say). Without that line, the core rule applies as written. For a
+   PR the owner merges, the `Risk:` tier asks:
    - **low:** merge on green.
    - **medium:** as usual.
    - **high:** `/code-review` (and `/security-review` where 1.7's paths say)
-     has run, the description names the files or hunks to read, and the
-     owner reads the diff before merging. There is one person, so no tier
-     needs two; an agent's approval never stands in for the owner's.
+     has run, however small the change, the description names the files or
+     hunks to read, and the owner reads the diff before merging. There is one
+     person, so no tier needs two; an agent's approval never stands in for the owner's.
      Offer the same one-line explainer as step 1.1 for the slice the diff
      changes.
 2. **A push after the owner has looked says so.** If you push to a PR the
@@ -206,8 +221,8 @@ own copy; `copier update` keeps that edit.
    that a lighter step (a skipped review, a looser guard) is costing more
    fixes later. A fix to a recently merged change, or a wrong published number
    found after it shipped, is the cost that review time was meant to save.
-6. **An upstream data defect found on the way** goes in `docs/DATA_ISSUES.md`,
-   with whether the publisher has been told.
+6. **An upstream data defect found on the way** goes to the `data-issues`
+   session, for the central register (`docs/DATA_ISSUES.md` says what to send).
 
 ## Sharing an output with another project
 
@@ -261,12 +276,11 @@ the point: it shows the owner a gap, such as `master` with no required check.
 | | A kind of finding seen twice is fixed at the source | adopted: habit |
 | | Commit each working unit | adopted: `CLAUDE.md` §"Session Management" (habit) |
 | The PR | A fresh branch from `origin/master` per PR | adopted: `.githooks/pre-push` blocks pushes to a merged PR's branch |
-| | `Code review:` line in the description | adopted: level, finding count and what happened to them; "skipped (docs only)" otherwise |
+| | `Code review:` line in the description | adopted: level, finding count and what happened to them; "skipped (docs only)" otherwise. `scripts/check_pr_body.py` in `tests.yml` fails a high-risk PR without it |
 | | Pre-existing findings go to `TODO.md` or a ledger, not this PR | adopted: habit |
 | | A bug-fix PR names its cause | adopted: habit (no bug-fix PR yet) |
 | | The description carries `Tested:` and `Undo:` | adopted: habit |
 | | `Risk:` tier set by this repo's path list (list them) | adopted: template defaults, plus high for code that decides which repo (public `data-issues` or private `data-issues-data`) an issue goes to, and for anything that bulk-creates or bulk-relabels issues (hard to undo: issue text and notifications can't be recalled) |
-| | Sync note for claude.ai-synced files | adopted: `CLAUDE.md` Key Files (habit); PR #1 carried it for `docs/SPEC_record.md` |
 | | CI green, and `master` requires the `test` check | adopted: `tests.yml`; branch protection requires `test`, enforce_admins off (checked 2026-12-18) |
 | | No timed PR check-ins | adopted: `CLAUDE.md` §"Session Management" |
 | Merging | Docs-only self-merge per the core, or `overrides core: self-merge` (name the paths) | adopted: the core rule as written, no override. No published path in this repo: the dashboard is a claude.ai artifact |
@@ -278,4 +292,4 @@ the point: it shows the owner a gap, such as `master` with no required check.
 | | Seen before the public build | n/a: no public build. The dashboard is a private artifact; issues are public as they're written, which is why the issue-writing code is high risk above |
 | | Watch and roll back | later: once reports go out. "Watch" is replies, tracked as `acknowledged`/`fixed`/`wontfix` |
 | | Fixes after a merge are counted (the guardrail) | adopted: a fix to a recently merged change says so on its PR's `Cause:` line (step 2.2), and those lines are the count (habit; `src/create_issues.py` is the first `src/` module) |
-| | Upstream data defects logged in `docs/DATA_ISSUES.md` | adopted, differently: this project is the register. Defects and requests are GitHub issues (`docs/SPEC_record.md` §3); `docs/DATA_ISSUES.md` here becomes a pointer to them |
+| | Upstream data defects sent to the central register (`docs/DATA_ISSUES.md`) | adopted, differently: this project is the register. Defects and requests are GitHub issues (`docs/SPEC_record.md` §3); `docs/DATA_ISSUES.md` here is a pointer to them |

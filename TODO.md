@@ -25,9 +25,8 @@ the lines that pass.
 
 ## Open work
 
-Items T-4 to T-6 run in order. The design they follow is `docs/SPEC_record.md`.
+Items T-5 and T-6 run in order. The design they follow is `docs/SPEC_record.md`.
 
-- [ ] **T-4. Finish switching the register over.** `edmonton-nonprofit-map`'s pointer stub merged 2026-12-29 (its PR #49), and so did the template's stub PR (#172). Left: `edmonton-open-data-landscape`'s stub (requested 2026-12-30); turn this repo's own `docs/DATA_ISSUES.md` into a pointer, by taking the template's version in the next `copier update`.
 - [ ] **T-5. Migrate the other projects:** Alberta FIR across its 4 projects, then the rest, with `edmonton-tax-viz` last. Each gets the T-3 count check and its own pointer stub. Tell each project to keep its own side of `docs/DATA_ISSUES.md` in a `copier update` until its rows are issues: taking the template's side deletes them. A private repo's rows go to `data-issues-data`. Nothing is sent to a publisher until every project's rows are in and ranked (`docs/SPEC_record.md` §5).
 - [ ] **T-6. Migrate the data requests, after all defects.** First is `edmonton-tax-viz`'s parcel-boundary request, then A1–A9 in its `docs/SPEC_cost_gaps.md` §4. That session was told to hold: it sends and repoints nothing until then. Two checks before the parcel request can be sent: a source for the November 2021 move to AltaLIS, and whether the licence allows derived output on a public map.
 - [ ] **T-8. Switch on the private-data check** before the first private content goes into `data-issues-data`. Steps: `docs/COPIER.md` §"Keep private data out of a public repo". Once on, a machine without the private clone can't push. It doesn't read issue text, so the intake method in T-3 needs its own check on what goes in a public issue.
@@ -38,6 +37,8 @@ Items T-4 to T-6 run in order. The design they follow is `docs/SPEC_record.md`.
 ## Done
 
 Closed items moved out of `## Open work` live in **`docs/TODO_archive.md`** — one line each below, reasoning there.
+
+- [x] **T-4. Finish switching the register over.** — DONE 2026-12-31 · `docs/TODO_archive.md`
 
 - [x] **T-9. File the items that arrived in December 2026.** — DONE 2026-12-30 · `docs/TODO_archive.md`
 

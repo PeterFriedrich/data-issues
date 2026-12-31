@@ -11,7 +11,7 @@ the repo already maintains:
   - live rows of ``docs/DECISIONS.md`` (struck or SUPERSEDED rows left out),
     each cut to its first sentence plus its first rejected-alternative sentence;
   - open items of ``TODO.md``;
-  - rows of ``docs/DATA_ISSUES.md``;
+  - rows of ``docs/DATA_ISSUES.md``, or a link when it points to the central register;
   - the reply format a research answer must end with (``docs/CLAUDE_WEB.md``).
 
 Two ways to use it (setup in ``docs/CLAUDE_WEB.md``):
@@ -46,6 +46,8 @@ from check_decisions_log import cells  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 BRIEF = "docs/BRIEF.md"
+
+REGISTER = "https://github.com/PeterFriedrich/data-issues/issues"
 
 EXIT_OK = 0
 EXIT_FAIL = 6
@@ -200,10 +202,15 @@ def open_items(root: Path) -> list[str]:
 
 def data_issues(root: Path) -> list[str]:
     out = []
-    for cells in _table_rows(_read(root, "docs/DATA_ISSUES.md")):
+    md = _read(root, "docs/DATA_ISSUES.md")
+    for cells in _table_rows(md):
         # Date | Source | Defect | Evidence | Breaks here | Status
         if len(cells) >= 6:
             out.append(f"- {cells[0]} · {cells[1]}: {cells[2]} — status: {cells[5]}")
+    if REGISTER in md:
+        # Rows can sit beside the link while a project's rows are being moved.
+        out.append(f"- Kept in a central register, not listed here: {REGISTER} "
+                   "(a link, not a claim that there are none)")
     return out
 
 
