@@ -71,7 +71,6 @@ FIT_STEPS = [
     "A bug-fix PR names its cause",
     "The description carries `Tested:` and `Undo:`",
     "`Risk:` tier set by this repo's path list (list them)",
-    "Sync note for claude.ai-synced files",
     "CI green, and `master` requires the `test` check",
     "No timed PR check-ins",
     "Docs-only self-merge per the core, or `overrides core: self-merge` (name the paths)",
@@ -83,7 +82,7 @@ FIT_STEPS = [
     "Seen before the public build",
     "Watch and roll back",
     "Fixes after a merge are counted (the guardrail)",
-    "Upstream data defects logged in `docs/DATA_ISSUES.md`",
+    "Upstream data defects sent to the central register (`docs/DATA_ISSUES.md`)",
 ]
 
 # Old step name -> current one. Without its entry, a renamed row's answer can be
@@ -91,6 +90,8 @@ FIT_STEPS = [
 RENAMED = {
     "Review the diff with `/code-review` (trial)": "Review the diff with `/code-review`",
     "`Code review:` line in the description (trial)": "`Code review:` line in the description",
+    "Upstream data defects logged in `docs/DATA_ISSUES.md`":
+        "Upstream data defects sent to the central register (`docs/DATA_ISSUES.md`)",
 }
 
 MARKER = re.compile(r"^(<{7}|>{7})(\s|$)")

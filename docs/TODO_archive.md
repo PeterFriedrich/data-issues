@@ -8,6 +8,8 @@ Items are verbatim as they were closed, newest-moved first in the order they app
 
 ---
 
+- [x] **T-4. Finish switching the register over.** DONE 2026-12-31: `docs/DATA_ISSUES.md` is a pointer in `edmonton-nonprofit-map` (its PR #49), `edmonton-open-data-landscape` (its PR #308), the template (#172) and, with the template update to `f984c4e`, this repo.
+
 - [x] **T-9. File the items that arrived in December 2026.** DONE 2026-12-30, with Peter's approval: eight defects from `edmonton-open-data-landscape` (#19 to #21, #24 to #28; `docs/MIGRATION.md`) and one data request in `data-issues-data`. Numbers sent to the sessions that asked. Pointer stub requested from `open-data-scape-main`; it is tracked in T-4.
 
 - [x] **T-3. Migrate `edmonton-nonprofit-map`.** DONE 2026-12-29: 4 rows at `5b0c3ca`, 4 issues (#13 to #16), counted by `src/create_issues.py`. Peter approved the text. Map: `docs/MIGRATION.md`.

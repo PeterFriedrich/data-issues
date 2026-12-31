@@ -96,6 +96,21 @@ def test_empty_data_issues_is_not_reported_as_none(tmp_path):
     assert "none recorded" not in brief.split("## Known upstream data defects")[1].split("##")[0]
 
 
+def test_register_pointer_is_shown_and_never_hides_rows(tmp_path):
+    """The stub has no rows, so the brief links the register. A project halfway
+    through moving its rows has both, and the rows must still show."""
+    root = _fixture(tmp_path)
+    doc = root / "docs" / "DATA_ISSUES.md"
+    doc.write_text(f"# DATA_ISSUES\n\nNo rows here: {make_brief.REGISTER}\n")
+    brief = make_brief.build(root)
+    assert f"central register, not listed here: {make_brief.REGISTER}" in brief
+    assert "no rows in the six-column table" not in brief
+    doc.write_text(doc.read_text() + "\n| Date | Source | Defect | Evidence | Breaks | Status |\n"
+                   "|---|---|---|---|---|---|\n| 2026-12-01 | CRA | Bad codes | x | y | NOT SENT |\n")
+    brief = make_brief.build(root)
+    assert "CRA: Bad codes — status: NOT SENT" in brief and make_brief.REGISTER in brief
+
+
 def test_check_goes_red_when_a_source_changes(tmp_path):
     """Falsification for the staleness guard: write the brief, edit a source,
     and `--check` must fail; rewrite, and it must pass again."""

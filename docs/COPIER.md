@@ -26,6 +26,7 @@ copier copy --trust gh:PeterFriedrich/cc-data-project-template .
 ./bootstrap.sh
 git add -A && git commit -m "Start from cc-data-project-template"
 git push -u origin master
+git remote set-head origin -a   # /security-review compares with origin/HEAD
 # Public repos: make the `test` workflow a real merge gate (copier can't carry repo settings).
 gh api -X PUT repos/PeterFriedrich/<new-project>/branches/master/protection --input - <<'JSON'
 {"required_status_checks":{"strict":false,"contexts":["test"]},"enforce_admins":false,
@@ -106,13 +107,34 @@ evaluated, not applied blindly:**
    either side whole loses data silently: all your answers, or the new rows.
    Start from the template's side, copy each earlier answer back by its Step
    name, then answer the rows still `not evaluated`. Check that no row from
-   either side went missing, then remove the markers.
+   either side went missing, then remove the markers. A row the template
+   dropped goes too: "Sync note for claude.ai-synced files" (2026-12-24). If
+   that is the only change, keep your side whole and delete that row.
    `scripts/check_fit_table.py` (in CI) fails on a leftover marker, a missing
    or repeated step, an empty answer, or, on a PR, an answer the base branch
    had that is now `not evaluated`. Run it locally before committing with
    `--base HEAD`.
+   **`docs/DATA_ISSUES.md` became a pointer** (2026-12-29). A project with rows
+   gets a conflict there. ⚠️ Until the `data-issues` session has turned those rows
+   into issues, keep your side whole: the template's side deletes them. After that,
+   take the template's side and add the old-row-to-issue list. With no rows it
+   merges cleanly (both dry-run 2026-12-29).
 5. Run the tests, commit, open a PR listing what was taken, what declined,
    and the new fit answers.
+
+## If `tests.yml` is slow: the PR-description check in its own workflow
+
+`scripts/check_pr_body.py` has to re-run when a description is edited, so `tests.yml`
+triggers on `edited`, and each edit re-runs the whole suite. Where that costs too much,
+move the check to its own workflow and take `edited` out of `tests.yml`.
+`edmonton-tax-viz` did this by hand (its `.github/workflows/pr-body.yml`, PR #1027).
+
+1. Merge the new workflow before adding its job to the required checks. The other way
+   round, every PR waits on a check that never reports. If another workflow waits on
+   checks by name (a refresh job that merges its own PR), add the new job there too.
+2. A PR that was already open needs a push or a description edit to get its first run.
+3. To undo it, take the job out of the required checks first, then revert. Reverting
+   first leaves every PR waiting.
 
 ## Connect a project made before copier
 
@@ -169,11 +191,12 @@ warns about a missing doc.
 | Piece | Delete | Also edit |
 |---|---|---|
 | Audits | `.claude/skills/project-audit/`, `docs/AUDIT_LEDGER.md` | `CLAUDE.md` |
-| Claude web brief | `docs/CLAUDE_WEB.md`, `scripts/make_brief.py`, `tests/test_brief.py` | `CLAUDE.md`, the `handoff` skill |
+| Claude web brief | `docs/CLAUDE_WEB.md`, `scripts/make_brief.py`, `tests/test_brief.py` | `CLAUDE.md` |
 | One doc: cache busting, data issues, remote VM | `docs/WEB_CACHE_BUSTING.md`, `docs/DATA_ISSUES.md`, `docs/REMOTE_VM.md` | `CLAUDE.md` |
 | Assumptions index | `docs/ASSUMPTIONS.md`, `scripts/check_assumptions.py`, `tests/test_check_assumptions.py` | `CLAUDE.md`, the `project-audit` skill, its step in `tests.yml`, `bootstrap.sh`. The doc comes back on every update; delete it again |
 
 **Keep:** `tests/`, `check_decisions_log.py` (two other guards import it),
+`check_fit_table.py` (`check_pr_body.py` imports it),
 `check_private_data.py` (`pre-push` calls it; it is off until a project turns it on), and
 `template_drift.py` (without it nothing says the template moved). For any other file,
 the full list of what breaks is in the template repo's T-30 findings.
